@@ -1,0 +1,13 @@
+[build]
+target = "x86_64-unknown-uefi"
+
+[target.x86_64-unknown-uefi]
+rustflags = [
+    "--cfg", "sha2_backend=\"soft\"",
+    "-C", "link-arg=/Brepro",
+    "-C", "link-arg=/DEBUG:NONE",
+]
+
+[alias]
+host = "test --target x86_64-unknown-linux-gnu --workspace"
+xtask = "run --quiet --package xtask --target host-tuple --"

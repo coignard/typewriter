@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "llvm-tools", "rust-src", "rustfmt"]
+targets = ["x86_64-unknown-uefi"]

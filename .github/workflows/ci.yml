@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'crates/**'
+      - 'xtask/**'
+      - '.cargo/**'
+      - 'build.rs'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'codecov.yml'
+      - 'deny.toml'
+      - 'rust-toolchain.toml'
+      - 'rustfmt.toml'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'crates/**'
+      - 'xtask/**'
+      - '.cargo/**'
+      - 'build.rs'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'codecov.yml'
+      - 'deny.toml'
+      - 'rust-toolchain.toml'
+      - 'rustfmt.toml'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.100.1
+        targets: x86_64-unknown-uefi
+    - name: Install swtpm
+      run: sudo apt-get update && sudo apt-get install -y swtpm
+    - name: Run tests
+      run: cargo test --workspace --target x86_64-unknown-linux-gnu --locked --verbose -- --include-ignored
+    - name: Build the image
+      run: cargo build --release --locked --verbose
+    - name: Build the insecure image
+      run: cargo build --release --locked --verbose --features insecure-dev
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.100.1
+        components: clippy
+        targets: x86_64-unknown-uefi
+    - name: Run clippy for UEFI
+      run: cargo clippy --all-features -- -D warnings
+    - name: Run clippy for Linux
+      run: cargo clippy --workspace --tests --all-features --target x86_64-unknown-linux-gnu -- -D warnings
+
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.100.1
+        components: rustfmt
+    - name: Check formatting
+      run: cargo fmt --all -- --check
+
+  deny:
+    name: Deny
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: EmbarkStudios/cargo-deny-action@v2
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: 1.100.1
+        components: llvm-tools
+    - name: Install swtpm
+      run: sudo apt-get update && sudo apt-get install -y swtpm
+    - name: Install cargo-llvm-cov
+      uses: taiki-e/install-action@cargo-llvm-cov
+    - name: Generate coverage
+      run: cargo llvm-cov --all-features --workspace --target x86_64-unknown-linux-gnu --codecov --output-path codecov.json -- --include-ignored
+    - name: Upload to Codecov
+      uses: codecov/codecov-action@v7
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: codecov.json
+        fail_ci_if_error: true

@@ -1,0 +1,17 @@
+[package]
+name = "hal"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+linked_list_allocator = "0.10.6"
+uefi = { version = "0.41.0", default-features = false, features = ["alloc"] }
+x86_64 = { version = "0.15.5", default-features = false, features = ["instructions"] }
+
+[lints]
+workspace = true
