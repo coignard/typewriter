@@ -126,7 +126,8 @@ extern "sysv64" fn halt(_: u64) -> ! {
     cpu::wipe_other_stacks();
     cpu::flush_caches();
     keyboard::wait_for_ctrl_alt_del();
-    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None)
+    runtime::reset(ResetType::SHUTDOWN, Status::ABORTED, None);
+    halt_forever()
 }
 
 pub fn power_off() -> ! {
@@ -144,5 +145,13 @@ fn reset(kind: ResetType) -> ! {
 
 extern "sysv64" fn finish_reset(kind: u64) -> ! {
     request_memory_scrub(false);
-    runtime::reset(ResetType(kind as u32), Status::SUCCESS, None)
+    runtime::reset(ResetType(kind as u32), Status::SUCCESS, None);
+    halt_forever()
+}
+
+fn halt_forever() -> ! {
+    x86_64::instructions::interrupts::disable();
+    loop {
+        x86_64::instructions::hlt();
+    }
 }
