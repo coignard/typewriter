@@ -20,7 +20,7 @@ hkdf = "0.13.0"
 ocb3 = { version = "0.2.0", default-features = false, features = ["alloc"] }
 pc-keyboard = "0.9.0"
 sha2 = { version = "0.11.3", default-features = false }
-uefi = { version = "0.41.0", default-features = false }
+uefi = { version = "0.42.0", default-features = false }
 zeroize = { version = "1.8", default-features = false }
 
 [features]
